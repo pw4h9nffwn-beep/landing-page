@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title id="seo-title">Landing Page Master</title>
+<meta id="seo-description" name="description" content="">
+<meta id="seo-keywords" name="keywords" content="">
+<link rel="icon" id="favicon" href="">
+
+<!-- Open Graph -->
+<meta id="og-title" property="og:title" content="">
+<meta id="og-description" property="og:description" content="">
+<meta id="og-image" property="og:image" content="">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   LANDING PAGE MASTER — DESIGN TOKENS
+   Tudo que muda de nicho para nicho vive em CSS Variables.
+   Trocar de identidade visual = trocar estes valores (ver landingConfig.js)
+   ============================================================ */
+:root{
+  --primary:#0B1220;
+  --primary-rgb:11,18,32;
+  --secondary:#ffffff;
+  --accent:#2DD4BF;
+  --accent-rgb:45,212,191;
+  --accent-2:#F5A623;
+  --bg:#0B1220;
+  --bg-elevated:#111B2E;
+  --surface:#16223A;
+  --text:#F4F6FA;
+  --text-muted:#9AA7BD;
+  --text-on-accent:#04141C;
+  --border:rgba(255,255,255,0.08);
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --shadow-soft:0 20px 60px -20px rgba(0,0,0,0.55);
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --container:1180px;
+}
+
+/* THEME MODIFIERS — trocam apenas a "temperatura" visual, o conteúdo é o mesmo */
+body.theme-corporate{
+  --bg:#F7F8FA; --bg-elevated:#FFFFFF; --surface:#FFFFFF;
+  --text:#101828; --text-muted:#5B6472; --border:rgba(16,24,40,0.08);
+  --text-on-accent:#04141C; --shadow-soft:0 16px 40px -18px rgba(16,24,40,0.18);
+}
+body.theme-minimal{
+  --bg:#FCFCFB; --bg-elevated:#FFFFFF; --surface:#F5F4F1;
+  --text:#141414; --text-muted:#6E6E6C; --border:rgba(20,20,20,0.08);
+  --text-on-accent:#FCFCFB; --shadow-soft:0 12px 30px -16px rgba(0,0,0,0.12);
+  --radius-sm:4px;--radius-md:6px;--radius-lg:10px;
+}
+body.theme-premium{
+  --bg:#0E0D0B; --bg-elevated:#171512; --surface:#1D1B17;
+  --text:#F3EEE4; --text-muted:#B3A896; --border:rgba(243,238,228,0.1);
+  --text-on-accent:#0E0D0B; --shadow-soft:0 24px 70px -24px rgba(0,0,0,0.7);
+}
+body.theme-bold{
+  --radius-sm:2px;--radius-md:2px;--radius-lg:2px;
+  --shadow-soft:none;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%; display:block;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none;}
+h1,h2,h3,h4{font-family:var(--font-display); line-height:1.1; letter-spacing:-0.01em;}
+.container{max-width:var(--container); margin:0 auto; padding:0 24px;}
+.section{padding:96px 0;}
+@media (max-width:768px){.section{padding:64px 0;}}
+.section-head{max-width:640px; margin-bottom:56px;}
+.section-head .kicker{color:var(--accent); font-weight:600; font-size:14px; margin-bottom:12px; display:block;}
+.section-head h2{font-size:clamp(28px,4vw,42px); margin-bottom:16px;}
+.section-head p{color:var(--text-muted); font-size:17px; line-height:1.6;}
+.section-alt{background:var(--bg-elevated);}
+
+/* Buttons */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:15px 28px; border-radius:var(--radius-sm); font-weight:600; font-size:15px;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent); color:var(--text-on-accent);}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 28px -8px rgba(var(--accent-rgb),0.55);}
+.btn-ghost{background:transparent; color:var(--text); border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent); color:var(--accent);}
+.btn-block{width:100%;}
+
+/* Header */
+#site-header{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:20px 0; transition:background .25s ease, padding .25s ease, box-shadow .25s ease;
+}
+#site-header.scrolled{
+  padding:12px 0; background:rgba(var(--primary-rgb),0.85); backdrop-filter:blur(14px);
+  box-shadow:0 1px 0 var(--border);
+}
+.header-inner{display:flex; align-items:center; justify-content:space-between; gap:24px;}
+.logo{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; font-size:20px;}
+.logo img{height:32px; width:auto;}
+.nav-links{display:flex; gap:32px; list-style:none;}
+.nav-links a{font-size:15px; color:var(--text-muted); font-weight:500; transition:color .15s;}
+.nav-links a:hover{color:var(--text);}
+.header-cta{display:flex; align-items:center; gap:16px;}
+.hamburger{display:none; flex-direction:column; gap:5px; width:26px; background:none;}
+.hamburger span{height:2px; width:100%; background:var(--text); border-radius:2px; transition:transform .2s, opacity .2s;}
+#mobile-menu{
+  position:fixed; inset:0; background:var(--bg); z-index:99; padding:100px 24px 40px;
+  transform:translateY(-100%); transition:transform .3s ease; display:flex; flex-direction:column; gap:8px;
+}
+#mobile-menu.open{transform:translateY(0);}
+#mobile-menu a{font-size:22px; font-family:var(--font-display); padding:14px 0; border-bottom:1px solid var(--border);}
+@media (max-width:860px){
+  .nav-links{display:none;}
+  .header-cta .btn-ghost{display:none;}
+  .hamburger{display:flex;}
+}
+
+/* Hero */
+#hero{padding:170px 0 96px; position:relative; overflow:hidden;}
+#hero::before{
+  content:''; position:absolute; top:-20%; right:-10%; width:640px; height:640px;
+  background:radial-gradient(circle, rgba(var(--accent-rgb),0.18), transparent 70%);
+  pointer-events:none;
+}
+.hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:64px; align-items:center; position:relative;}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr; gap:40px;}}
+.badge{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:100px;
+  background:var(--surface); border:1px solid var(--border); font-size:13px; font-weight:600; color:var(--accent);
+  margin-bottom:24px;
+}
+.badge::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--accent);}
+#hero h1{font-size:clamp(34px,5.2vw,58px); margin-bottom:20px;}
+#hero h1 .highlight{color:var(--accent);}
+#hero .lead{font-size:18px; color:var(--text-muted); line-height:1.65; margin-bottom:32px; max-width:520px;}
+.hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px;}
+.hero-proof{display:flex; gap:28px; flex-wrap:wrap;}
+.hero-proof div{display:flex; flex-direction:column;}
+.hero-proof strong{font-family:var(--font-display); font-size:24px;}
+.hero-proof span{font-size:13px; color:var(--text-muted);}
+.hero-media{position:relative; border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-soft);}
+.hero-media img{width:100%; height:100%; object-fit:cover; aspect-ratio:4/3;}
+
+/* Social proof strip */
+.proof-strip{padding:36px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);}
+.proof-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:24px; text-align:center;}
+.proof-grid strong{display:block; font-family:var(--font-display); font-size:30px; color:var(--accent);}
+.proof-grid span{font-size:13px; color:var(--text-muted);}
+
+/* Cards grid generic */
+.grid{display:grid; gap:24px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:860px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+  padding:32px; transition:transform .2s ease, border-color .2s ease;
+}
+.card:hover{transform:translateY(-4px); border-color:rgba(var(--accent-rgb),0.4);}
+.icon-badge{
+  width:48px; height:48px; border-radius:var(--radius-sm); background:rgba(var(--accent-rgb),0.12);
+  color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:20px; font-size:22px;
+}
+.card h3{font-size:19px; margin-bottom:10px;}
+.card p{color:var(--text-muted); font-size:15px; line-height:1.6;}
+
+/* Problems */
+.problem-card{border-left:3px solid var(--accent-2);}
+
+/* Solution */
+.solution-grid{display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center;}
+@media (max-width:860px){.solution-grid{grid-template-columns:1fr;}}
+.solution-grid img{border-radius:var(--radius-lg); box-shadow:var(--shadow-soft);}
+.check-list{list-style:none; margin:24px 0 28px;}
+.check-list li{display:flex; gap:12px; padding:10px 0; color:var(--text-muted); font-size:15px;}
+.check-list li::before{content:'✓'; color:var(--accent); font-weight:700; flex-shrink:0;}
+
+/* Services */
+.service-card{overflow:hidden; padding:0; display:flex; flex-direction:column;}
+.service-card img{aspect-ratio:16/10; object-fit:cover;}
+.service-card .service-body{padding:24px;}
+.service-price{font-family:var(--font-display); font-size:20px; color:var(--accent); margin:8px 0;}
+
+/* Steps */
+.steps-row{display:grid; grid-template-columns:repeat(4,1fr); gap:24px; position:relative;}
+@media (max-width:900px){.steps-row{grid-template-columns:1fr 1fr;}}
+@media (max-width:560px){.steps-row{grid-template-columns:1fr;}}
+.step-num{font-family:var(--font-display); font-size:14px; color:var(--accent); font-weight:700; margin-bottom:14px;}
+
+/* Testimonials */
+.testimonial-track{display:flex; gap:24px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; scrollbar-width:none;}
+.testimonial-track::-webkit-scrollbar{display:none;}
+.testimonial-card{min-width:320px; scroll-snap-align:start; flex-shrink:0;}
+@media (min-width:900px){.testimonial-track{display:grid; grid-template-columns:repeat(3,1fr); overflow:visible;}}
+.stars{color:var(--accent-2); letter-spacing:2px; margin-bottom:14px; font-size:15px;}
+.avatar-row{display:flex; align-items:center; gap:12px; margin-top:20px;}
+.avatar-row img{width:44px; height:44px; border-radius:50%; object-fit:cover;}
+.avatar-row strong{display:block; font-size:14px;}
+.avatar-row span{font-size:13px; color:var(--text-muted);}
+
+/* Gallery */
+.gallery-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+.gallery-grid img{border-radius:var(--radius-sm); aspect-ratio:1; object-fit:cover; transition:transform .3s;}
+.gallery-grid img:hover{transform:scale(1.03);}
+@media (max-width:768px){.gallery-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* Pricing */
+.plan-card{position:relative; display:flex; flex-direction:column;}
+.plan-card.featured{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
+.plan-badge{position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--text-on-accent); font-size:12px; font-weight:700; padding:5px 14px; border-radius:100px;}
+.plan-price{font-family:var(--font-display); font-size:34px; margin:16px 0;}
+.plan-price span{font-size:14px; color:var(--text-muted); font-family:var(--font-body); font-weight:400;}
+.plan-card ul{list-style:none; margin:20px 0; flex:1;}
+.plan-card ul li{padding:8px 0; font-size:14px; color:var(--text-muted); display:flex; gap:10px;}
+.plan-card ul li::before{content:'✓'; color:var(--accent);}
+
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--border);}
+.faq-q{display:flex; justify-content:space-between; align-items:center; padding:22px 0; font-weight:600; font-size:16px;}
+.faq-q .plus{transition:transform .25s; color:var(--accent); font-size:20px; flex-shrink:0; margin-left:16px;}
+.faq-item.open .plus{transform:rotate(45deg);}
+.faq-a{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+.faq-a p{color:var(--text-muted); padding-bottom:22px; font-size:15px; line-height:1.6; max-width:640px;}
+
+/* Final CTA */
+#final-cta{
+  border-radius:var(--radius-lg); padding:72px 48px; text-align:center;
+  background:linear-gradient(135deg, var(--surface), var(--bg-elevated));
+  border:1px solid var(--border);
+}
+#final-cta h2{font-size:clamp(26px,4vw,38px); margin-bottom:16px;}
+#final-cta p{color:var(--text-muted); max-width:520px; margin:0 auto 32px;}
+
+/* Contact form */
+.contact-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px;}
+@media (max-width:900px){.contact-grid{grid-template-columns:1fr;}}
+.contact-info-item{display:flex; gap:14px; margin-bottom:22px;}
+.contact-info-item .icon-badge{margin-bottom:0; flex-shrink:0;}
+.form-field{margin-bottom:18px;}
+.form-field label{display:block; font-size:13px; font-weight:600; margin-bottom:7px; color:var(--text-muted);}
+.form-field input, .form-field select, .form-field textarea{
+  width:100%; padding:13px 16px; border-radius:var(--radius-sm); border:1px solid var(--border);
+  background:var(--bg-elevated); color:var(--text); font-family:inherit; font-size:15px;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:560px){.form-row{grid-template-columns:1fr;}}
+#form-success{display:none; text-align:center; padding:32px; background:var(--surface); border-radius:var(--radius-md); border:1px solid var(--accent);}
+
+/* Footer */
+footer{background:var(--bg-elevated); padding:64px 0 28px; border-top:1px solid var(--border);}
+.footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:48px;}
+@media (max-width:768px){.footer-grid{grid-template-columns:1fr 1fr; gap:32px;}}
+.footer-grid h4{font-size:14px; margin-bottom:16px; color:var(--text);}
+.footer-grid ul{list-style:none;}
+.footer-grid li{margin-bottom:10px;}
+.footer-grid a{color:var(--text-muted); font-size:14px;}
+.footer-grid a:hover{color:var(--accent);}
+.footer-bottom{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding-top:28px; border-top:1px solid var(--border); font-size:13px; color:var(--text-muted);}
+.social-icons{display:flex; gap:14px;}
+.social-icons a{width:36px; height:36px; border-radius:50%; background:var(--surface); display:flex; align-items:center; justify-content:center; border:1px solid var(--border);}
+
+/* WhatsApp floating button */
+#whatsapp-float{
+  position:fixed; bottom:24px; right:24px; z-index:90;
+  display:flex; align-items:center; gap:10px; background:#25D366; color:#04140A;
+  padding:14px 18px; border-radius:100px; box-shadow:0 12px 30px -8px rgba(37,211,102,0.6);
+  font-weight:700; font-size:14px; animation:wa-pulse 2.6s infinite;
+}
+@keyframes wa-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@media (max-width:560px){#whatsapp-float span{display:none;} #whatsapp-float{padding:15px; border-radius:50%;}}
+
+/* Reveal on scroll */
+[data-reveal]{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+[data-reveal].is-visible{opacity:1; transform:translateY(0);}
+@media (prefers-reduced-motion:reduce){
+  [data-reveal]{opacity:1; transform:none; transition:none;}
+  #whatsapp-float{animation:none;}
+}
+
+/* Section toggle helper */
+[data-section]{display:none;}
+[data-section].active{display:block;}
+
+.visually-hidden{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     A ordem/visibilidade das seções abaixo é controlada pelo
+     array landingConfig.sectionsOrder no final do arquivo.
+     Cada <section data-section="id"> pode ser ligada/desligada
+     ou reordenada só editando a config — nada aqui precisa mudar.
+     ============================================================ -->
+
+<header id="site-header">
+  <div class="container header-inner">
+    <a href="#hero" class="logo" id="logo-slot">Empresa</a>
+    <nav>
+      <ul class="nav-links" id="nav-links"></ul>
+    </nav>
+    <div class="header-cta">
+      <a href="#contact" class="btn btn-ghost" id="header-cta-secondary">Contato</a>
+      <a href="#" class="btn btn-primary" id="header-cta-primary" target="_blank" rel="noopener">Falar agora</a>
+      <button class="hamburger" id="hamburger-btn" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu"></div>
+
+<main>
+  <section id="hero" data-section="hero"></section>
+  <section id="proof" data-section="socialProof" class="proof-strip"></section>
+  <section id="problems" data-section="problems" class="section"></section>
+  <section id="solution" data-section="solution" class="section section-alt"></section>
+  <section id="benefits" data-section="benefits" class="section"></section>
+  <section id="services" data-section="services" class="section section-alt"></section>
+  <section id="differentials" data-section="differentials" class="section"></section>
+  <section id="how-it-works" data-section="steps" class="section section-alt"></section>
+  <section id="testimonials" data-section="testimonials" class="section"></section>
+  <section id="gallery" data-section="gallery" class="section section-alt"></section>
+  <section id="pricing" data-section="pricing" class="section"></section>
+  <section id="faq" data-section="faq" class="section section-alt"></section>
+  <section id="cta-final" class="section"><div class="container"><div id="final-cta"></div></div></section>
+  <section id="contact" data-section="contact" class="section section-alt"></section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<a id="whatsapp-float" href="#" target="_blank" rel="noopener">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.8-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.3-1.4-.8-.7-1.4-1.6-1.6-1.9-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.4 0-.5C11.6 9.2 11.1 8 10.9 7.5c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3zM12 2C6.5 2 2 6.5 2 12c0 1.9.5 3.6 1.4 5.2L2 22l4.9-1.3C8.4 21.5 10.2 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+  <span id="wa-label">Fale conosco</span>
+</a>
+
+<script>
+/* ==================================================================================
+   LANDING PAGE MASTER — ENGINE
+   Este bloco lê o objeto `landingConfig` (ao final do arquivo) e monta a página.
+   Para reutilizar em outro nicho: troque só o `landingConfig`, nada aqui embaixo.
+   ================================================================================== */
+(function(){
+
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function waLink(number, text){
+  const clean = (number||'').replace(/\D/g,'');
+  return `https://wa.me/${clean}?text=${encodeURIComponent(text||'Olá! Gostaria de saber mais.')}`;
+}
+function icon(name){
+  // pequeno set de ícones inline (evita dependência externa)
+  const icons = {
+    shield:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3Z"/></svg>',
+    bolt:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>',
+    clock:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+    chip:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+    heart:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.5-9C1 8.7 2.6 5 6.3 5c2 0 3.4 1.1 4.2 2.2C11.3 6.1 12.7 5 14.7 5 18.4 5 20 8.7 18.5 12 16 16.4 12 21 12 21Z"/></svg>',
+    check:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>',
+    star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1L12 2z"/></svg>',
+    map:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20 3 17V4l6 3m0 13 6-3m-6 3V7m6 10 6 3V7l-6-3m0 16V4m0 3-6-3"/></svg>',
+    mail:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    phone:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8.1 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.9 2Z"/></svg>',
+    pin:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  };
+  return icons[name] || icons.check;
+}
+
+function render(cfg){
+  // ---- CSS variables from config ----
+  const root = document.documentElement.style;
+  root.setProperty('--primary', cfg.primaryColor);
+  root.setProperty('--secondary', cfg.secondaryColor);
+  root.setProperty('--accent', cfg.accentColor);
+  if(cfg.accentColorRgb) root.setProperty('--accent-rgb', cfg.accentColorRgb);
+  if(cfg.accentColor2) root.setProperty('--accent-2', cfg.accentColor2);
+
+  document.body.className = 'theme-' + (cfg.theme || 'modern');
+
+  // ---- SEO ----
+  document.title = cfg.seo?.title || cfg.companyName;
+  document.getElementById('seo-title').textContent = cfg.seo?.title || cfg.companyName;
+  document.getElementById('seo-description').setAttribute('content', cfg.seo?.description || '');
+  document.getElementById('seo-keywords').setAttribute('content', cfg.seo?.keywords || '');
+  document.getElementById('og-title').setAttribute('content', cfg.seo?.title || cfg.companyName);
+  document.getElementById('og-description').setAttribute('content', cfg.seo?.description || '');
+  document.getElementById('og-image').setAttribute('content', cfg.seo?.ogImage || '');
+  if(cfg.favicon) document.getElementById('favicon').setAttribute('href', cfg.favicon);
+
+  // ---- Header ----
+  const logoSlot = document.getElementById('logo-slot');
+  logoSlot.innerHTML = cfg.logo ? `<img src="${cfg.logo}" alt="${cfg.companyName}">` : '';
+  logoSlot.append(cfg.companyName);
+
+  const navLinks = document.getElementById('nav-links');
+  const navItems = (cfg.nav || []).map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('');
+  navLinks.innerHTML = navItems;
+  document.getElementById('mobile-menu').innerHTML = (cfg.nav||[]).map(n=>`<a href="${n.href}">${n.label}</a>`).join('') +
+    `<a class="btn btn-primary" style="margin-top:16px" href="${waLink(cfg.contact.whatsapp, cfg.hero.primaryButton)}" target="_blank" rel="noopener">${cfg.hero.primaryButton}</a>`;
+
+  document.getElementById('header-cta-secondary').textContent = cfg.hero.secondaryButton;
+  document.getElementById('header-cta-secondary').href = '#contact';
+  const headerCta = document.getElementById('header-cta-primary');
+  headerCta.textContent = cfg.hero.primaryButton;
+  headerCta.href = waLink(cfg.contact.whatsapp, cfg.hero.primaryButton);
+
+  // ---- Hero ----
+  document.getElementById('hero').innerHTML = `
+    <div class="container hero-grid">
+      <div data-reveal>
+        <span class="badge">${cfg.hero.badge}</span>
+        <h1>${cfg.hero.title} <span class="highlight">${cfg.hero.highlight}</span></h1>
+        <p class="lead">${cfg.hero.description}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="${waLink(cfg.contact.whatsapp, cfg.hero.primaryButton)}" target="_blank" rel="noopener">${cfg.hero.primaryButton}</a>
+          <a class="btn btn-ghost" href="#contact">${cfg.hero.secondaryButton}</a>
+        </div>
+        <div class="hero-proof">
+          ${(cfg.socialProof?.stats||[]).slice(0,3).map(s=>`<div><strong>${s.value}</strong><span>${s.label}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="hero-media" data-reveal><img src="${cfg.hero.image}" alt="${cfg.companyName} — ${cfg.niche}" loading="lazy"></div>
+    </div>`;
+
+  // ---- Social proof strip ----
+  const proofSection = document.getElementById('proof');
+  if(cfg.socialProof?.stats?.length){
+    proofSection.innerHTML = `<div class="container proof-grid">
+      ${cfg.socialProof.stats.map(s=>`<div data-reveal><strong>${s.value}</strong><span>${s.label}</span></div>`).join('')}
+    </div>`;
+  }
+
+  // ---- Problems ----
+  const problemsSection = document.getElementById('problems');
+  if(cfg.problems?.items?.length){
+    problemsSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">${cfg.problems.kicker||'O desafio'}</span>
+        <h2>${cfg.problems.title}</h2>
+        <p>${cfg.problems.subtitle||''}</p>
+      </div>
+      <div class="grid grid-2">
+        ${cfg.problems.items.map(p=>`
+          <div class="card problem-card" data-reveal>
+            <h3>${p.title}</h3>
+            <p>${p.description}</p>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Solution ----
+  const solutionSection = document.getElementById('solution');
+  if(cfg.solution){
+    solutionSection.innerHTML = `<div class="container solution-grid">
+      <div data-reveal>
+        <span class="kicker">${cfg.solution.kicker||'A solução'}</span>
+        <h2>${cfg.solution.title}</h2>
+        <p style="color:var(--text-muted); font-size:16px; line-height:1.7; margin-top:14px;">${cfg.solution.text}</p>
+        <ul class="check-list">${(cfg.solution.benefits||[]).map(b=>`<li>${b}</li>`).join('')}</ul>
+        <a class="btn btn-primary" href="${waLink(cfg.contact.whatsapp, cfg.solution.cta)}" target="_blank" rel="noopener">${cfg.solution.cta}</a>
+      </div>
+      <img src="${cfg.solution.image}" alt="${cfg.solution.title}" loading="lazy" data-reveal>
+    </div>`;
+  }
+
+  // ---- Benefits ----
+  const benefitsSection = document.getElementById('benefits');
+  if(cfg.benefits?.length){
+    benefitsSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Benefícios</span>
+        <h2>Por que ${cfg.companyName} faz a diferença</h2>
+      </div>
+      <div class="grid grid-3">
+        ${cfg.benefits.map(b=>`
+          <div class="card" data-reveal>
+            <div class="icon-badge">${icon(b.icon)}</div>
+            <h3>${b.title}</h3>
+            <p>${b.description}</p>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Services ----
+  const servicesSection = document.getElementById('services');
+  if(cfg.services?.length){
+    servicesSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">O que oferecemos</span>
+        <h2>Serviços e soluções</h2>
+      </div>
+      <div class="grid grid-3">
+        ${cfg.services.map(s=>`
+          <div class="card service-card" data-reveal>
+            ${s.image ? `<img src="${s.image}" alt="${s.name}" loading="lazy">` : ''}
+            <div class="service-body">
+              <h3>${s.name}</h3>
+              <p>${s.description}</p>
+              ${s.price ? `<div class="service-price">${s.price}</div>` : ''}
+              <a class="btn btn-ghost btn-block" style="margin-top:14px" href="${waLink(cfg.contact.whatsapp, 'Quero saber mais sobre '+s.name)}" target="_blank" rel="noopener">${s.cta||'Saiba mais'}</a>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Differentials ----
+  const diffSection = document.getElementById('differentials');
+  if(cfg.differentials?.length){
+    diffSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Diferenciais</span>
+        <h2>Por que escolher a ${cfg.companyName}?</h2>
+      </div>
+      <div class="grid grid-4">
+        ${cfg.differentials.map(d=>`
+          <div class="card" data-reveal>
+            <div class="icon-badge">${icon(d.icon)}</div>
+            <h3 style="font-size:16px">${d.title}</h3>
+            <p style="font-size:14px">${d.description}</p>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Steps ----
+  const stepsSection = document.getElementById('how-it-works');
+  if(cfg.steps?.length){
+    stepsSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Como funciona</span>
+        <h2>Do primeiro contato à solução, em ${cfg.steps.length} passos</h2>
+      </div>
+      <div class="steps-row">
+        ${cfg.steps.map((s,i)=>`
+          <div data-reveal>
+            <div class="step-num">${String(i+1).padStart(2,'0')}</div>
+            <h3 style="font-size:17px; margin-bottom:8px;">${s.title}</h3>
+            <p style="color:var(--text-muted); font-size:14px;">${s.description}</p>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Testimonials ----
+  const testiSection = document.getElementById('testimonials');
+  if(cfg.testimonials?.length){
+    testiSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Depoimentos</span>
+        <h2>Quem confia na ${cfg.companyName}</h2>
+        <p style="font-size:13px;">*Depoimentos de demonstração para fins de layout.</p>
+      </div>
+      <div class="testimonial-track">
+        ${cfg.testimonials.map(t=>`
+          <div class="card testimonial-card" data-reveal>
+            <div class="stars">${'★'.repeat(t.rating||5)}${'☆'.repeat(5-(t.rating||5))}</div>
+            <p style="color:var(--text-muted); font-size:15px;">"${t.text}"</p>
+            <div class="avatar-row">
+              ${t.photo ? `<img src="${t.photo}" alt="${t.name}">` : `<div class="icon-badge" style="border-radius:50%">${t.name[0]}</div>`}
+              <div><strong>${t.name}</strong><span>${t.role}</span></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Gallery ----
+  const gallerySection = document.getElementById('gallery');
+  if(cfg.gallery?.enabled && cfg.gallery?.images?.length){
+    gallerySection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Galeria</span>
+        <h2>${cfg.gallery.title||'Nosso trabalho'}</h2>
+      </div>
+      <div class="gallery-grid">
+        ${cfg.gallery.images.map(g=>`<img src="${g.src}" alt="${g.alt||''}" loading="lazy" data-reveal>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- Pricing ----
+  const pricingSection = document.getElementById('pricing');
+  if(cfg.pricing?.enabled && cfg.pricing?.plans?.length){
+    pricingSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Planos</span>
+        <h2>${cfg.pricing.title||'Escolha o plano ideal'}</h2>
+      </div>
+      <div class="grid grid-3">
+        ${cfg.pricing.plans.map(p=>`
+          <div class="card plan-card ${p.featured?'featured':''}" data-reveal>
+            ${p.featured?'<span class="plan-badge">Mais popular</span>':''}
+            <h3>${p.name}</h3>
+            <div class="plan-price">${cfg.pricing.hidePrice ? 'Sob consulta' : p.price}${p.price && !cfg.pricing.hidePrice ? '<span>/mês</span>':''}</div>
+            <p style="color:var(--text-muted); font-size:14px;">${p.description||''}</p>
+            <ul>${(p.benefits||[]).map(b=>`<li>${b}</li>`).join('')}</ul>
+            <a class="btn ${p.featured?'btn-primary':'btn-ghost'} btn-block" href="${waLink(cfg.contact.whatsapp,'Tenho interesse no plano '+p.name)}" target="_blank" rel="noopener">${p.cta||'Contratar'}</a>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ---- FAQ ----
+  const faqSection = document.getElementById('faq');
+  if(cfg.faq?.length){
+    faqSection.innerHTML = `<div class="container">
+      <div class="section-head">
+        <span class="kicker">Dúvidas frequentes</span>
+        <h2>Perguntas frequentes</h2>
+      </div>
+      <div style="max-width:760px;">
+        ${cfg.faq.map((f,i)=>`
+          <div class="faq-item" data-idx="${i}">
+            <button class="faq-q" aria-expanded="false">
+              <span>${f.question}</span><span class="plus">+</span>
+            </button>
+            <div class="faq-a"><p>${f.answer}</p></div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+    faqSection.querySelectorAll('.faq-item').forEach(item=>{
+      const q = item.querySelector('.faq-q');
+      const a = item.querySelector('.faq-a');
+      q.addEventListener('click', ()=>{
+        const isOpen = item.classList.contains('open');
+        faqSection.querySelectorAll('.faq-item.open').forEach(o=>{ o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight=null; o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+        if(!isOpen){ item.classList.add('open'); a.style.maxHeight = a.scrollHeight+'px'; q.setAttribute('aria-expanded','true'); }
+      });
+    });
+  }
+
+  // ---- Final CTA ----
+  if(cfg.finalCta){
+    document.getElementById('final-cta').innerHTML = `
+      <h2>${cfg.finalCta.title}</h2>
+      <p>${cfg.finalCta.text}</p>
+      <a class="btn btn-primary" href="${waLink(cfg.contact.whatsapp, cfg.finalCta.cta)}" target="_blank" rel="noopener">${cfg.finalCta.cta}</a>`;
+  }
+
+  // ---- Contact ----
+  document.getElementById('contact').innerHTML = `
+    <div class="container contact-grid">
+      <div data-reveal>
+        <span class="kicker">Fale conosco</span>
+        <h2 style="font-size:30px; margin:14px 0 24px;">Vamos conversar sobre o seu caso</h2>
+        ${cfg.contact.whatsapp ? `<div class="contact-info-item"><div class="icon-badge">${icon('phone')}</div><div><strong>WhatsApp</strong><br><span style="color:var(--text-muted)">${cfg.contact.whatsapp}</span></div></div>`:''}
+        ${cfg.contact.email ? `<div class="contact-info-item"><div class="icon-badge">${icon('mail')}</div><div><strong>E-mail</strong><br><span style="color:var(--text-muted)">${cfg.contact.email}</span></div></div>`:''}
+        ${cfg.contact.address ? `<div class="contact-info-item"><div class="icon-badge">${icon('pin')}</div><div><strong>Endereço</strong><br><span style="color:var(--text-muted)">${cfg.contact.address}</span></div></div>`:''}
+      </div>
+      <div data-reveal>
+        <form id="lead-form" novalidate>
+          <div class="form-row">
+            <div class="form-field"><label for="f-name">Nome</label><input id="f-name" name="name" required></div>
+            <div class="form-field"><label for="f-whats">WhatsApp</label><input id="f-whats" name="whatsapp" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label for="f-email">E-mail</label><input id="f-email" type="email" name="email"></div>
+            <div class="form-field"><label for="f-city">Cidade</label><input id="f-city" name="city"></div>
+          </div>
+          ${cfg.services?.length ? `<div class="form-field"><label for="f-service">Serviço de interesse</label>
+            <select id="f-service" name="service"><option value="">Selecione</option>${cfg.services.map(s=>`<option>${s.name}</option>`).join('')}</select></div>`:''}
+          <div class="form-field"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="message" rows="4"></textarea></div>
+          <button class="btn btn-primary btn-block" type="submit">Enviar mensagem</button>
+        </form>
+        <div id="form-success">
+          <h3 style="margin-bottom:8px;">Mensagem enviada!</h3>
+          <p style="color:var(--text-muted)">Em breve entraremos em contato. Você também pode falar agora pelo WhatsApp.</p>
+          <a class="btn btn-primary" style="margin-top:16px" href="${waLink(cfg.contact.whatsapp,'Olá, acabei de enviar um contato pelo site.')}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('lead-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    // Ponto de integração: troque este bloco por fetch() para seu CRM/webhook/Supabase.
+    // Ex: fetch('https://SEU_ENDPOINT', { method:'POST', body: new FormData(this) })
+    const data = Object.fromEntries(new FormData(this).entries());
+    console.log('Lead capturado (conectar a webhook/CRM aqui):', data);
+    this.style.display = 'none';
+    document.getElementById('form-success').style.display = 'block';
+  });
+
+  // ---- Footer ----
+  document.getElementById('site-footer').innerHTML = `
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="logo" style="margin-bottom:14px;">${cfg.logo?`<img src="${cfg.logo}" alt="${cfg.companyName}">`:''}${cfg.companyName}</div>
+          <p style="color:var(--text-muted); font-size:14px; max-width:280px;">${cfg.footer?.description||cfg.hero.description}</p>
+          <div class="social-icons" style="margin-top:20px;">
+            ${cfg.social?.instagram?`<a href="${cfg.social.instagram}" target="_blank" rel="noopener" aria-label="Instagram">IG</a>`:''}
+            ${cfg.social?.facebook?`<a href="${cfg.social.facebook}" target="_blank" rel="noopener" aria-label="Facebook">FB</a>`:''}
+          </div>
+        </div>
+        <div><h4>Navegação</h4><ul>${(cfg.nav||[]).map(n=>`<li><a href="${n.href}">${n.label}</a></li>`).join('')}</ul></div>
+        <div><h4>Serviços</h4><ul>${(cfg.services||[]).slice(0,5).map(s=>`<li><a href="#services">${s.name}</a></li>`).join('')}</ul></div>
+        <div><h4>Contato</h4><ul>
+          ${cfg.contact.whatsapp?`<li>${cfg.contact.whatsapp}</li>`:''}
+          ${cfg.contact.email?`<li>${cfg.contact.email}</li>`:''}
+          ${cfg.contact.address?`<li>${cfg.contact.address}</li>`:''}
+        </ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© ${new Date().getFullYear()} ${cfg.companyName}. Todos os direitos reservados.</span>
+        <span><a href="#">Política de Privacidade</a> · <a href="#">Termos de Uso</a></span>
+      </div>
+    </div>`;
+
+  // ---- WhatsApp float ----
+  const waFloat = document.getElementById('whatsapp-float');
+  waFloat.href = waLink(cfg.contact.whatsapp, cfg.whatsappMessage || 'Olá! Gostaria de saber mais.');
+  document.getElementById('wa-label').textContent = cfg.whatsappLabel || 'Fale conosco';
+
+  // ---- Section visibility / order ----
+  const order = cfg.sectionsOrder || [];
+  const main = document.querySelector('main');
+  order.forEach(id=>{
+    const node = document.querySelector(`[data-section="${id}"]`);
+    if(node){ node.classList.add('active'); main.appendChild(node); }
+  });
+
+  // ---- Analytics / Pixels (só carrega se configurado) ----
+  loadTracking(cfg.tracking || {});
+}
+
+function loadTracking(t){
+  if(t.googleAnalytics){
+    const s1 = document.createElement('script'); s1.async = true; s1.src = `https://www.googletagmanager.com/gtag/js?id=${t.googleAnalytics}`;
+    document.head.appendChild(s1);
+    const s2 = document.createElement('script');
+    s2.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${t.googleAnalytics}');`;
+    document.head.appendChild(s2);
+  }
+  if(t.googleTagManager){
+    const s = document.createElement('script');
+    s.textContent = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${t.googleTagManager}');`;
+    document.head.appendChild(s);
+  }
+  if(t.metaPixel){
+    const s = document.createElement('script');
+    s.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${t.metaPixel}');fbq('track','PageView');`;
+    document.head.appendChild(s);
+  }
+  if(t.tiktokPixel){
+    const s = document.createElement('script');
+    s.textContent = `!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify"];ttq.load=function(e){var s=d.createElement("script");s.async=!0;s.src="https://analytics.tiktok.com/i18n/pixel/events.js?sdkid="+e;var f=d.getElementsByTagName("script")[0];f.parentNode.insertBefore(s,f)};ttq.load('${t.tiktokPixel}');ttq.page();}(window,document,'ttq');`;
+    document.head.appendChild(s);
+  }
+}
+
+// ---- Header scroll effect ----
+window.addEventListener('scroll', ()=>{
+  document.getElementById('site-header').classList.toggle('scrolled', window.scrollY > 20);
+}, { passive:true });
+
+// ---- Mobile menu ----
+const hamburger = document.getElementById('hamburger-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', ()=>{
+  const open = mobileMenu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+mobileMenu.addEventListener('click', (e)=>{ if(e.target.tagName==='A') mobileMenu.classList.remove('open'); });
+
+// ---- Scroll reveal ----
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); observer.unobserve(e.target); } });
+},{ threshold:0.12 });
+
+window.LandingEngine = { render, mount: function(cfg){
+  render(cfg);
+  document.querySelectorAll('[data-reveal]').forEach(n=>observer.observe(n));
+}};
+})();
+</script>
+
+<script>
+/* ==================================================================================
+   LANDING CONFIG — ÚNICO ARQUIVO QUE VOCÊ PRECISA EDITAR PARA TROCAR DE NICHO
+   Este exemplo está configurado para "Rastreamento Veicular".
+   Veja niches-examples.js para mais 4 exemplos prontos (energia solar, odontologia,
+   imobiliária, academia) que podem ser colados aqui no lugar de landingConfig.
+   ================================================================================== */
+const landingConfig = {
+  niche: "Rastreamento Veicular",
+  theme: "modern", // corporate | modern | premium | minimal | bold
+
+  companyName: "Protege Rastreamento",
+  logo: "",
+  favicon: "",
+
+  primaryColor: "#0B1220",
+  secondaryColor: "#ffffff",
+  accentColor: "#2DD4BF",
+  accentColorRgb: "45,212,191",
+  accentColor2: "#F5A623",
+
+  nav: [
+    { label: "Início", href: "#hero" },
+    { label: "Benefícios", href: "#benefits" },
+    { label: "Planos", href: "#pricing" },
+    { label: "Depoimentos", href: "#testimonials" },
+    { label: "FAQ", href: "#faq" },
+    { label: "Contato", href: "#contact" },
+  ],
+
+  hero: {
+    badge: "Proteção inteligente 24h para seu veículo",
+    title: "Seu veículo protegido",
+    highlight: "todos os segundos do dia",
+    description: "Rastreamento em tempo real, bloqueio remoto e alertas instantâneos. Tenha controle total do seu patrimônio na palma da mão.",
+    primaryButton: "Quero proteger meu veículo",
+    secondaryButton: "Falar com um especialista",
+    image: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=1200&auto=format&fit=crop",
+  },
+
+  socialProof: {
+    stats: [
+      { value: "12 mil+", label: "veículos protegidos" },
+      { value: "4.9/5", label: "avaliação dos clientes" },
+      { value: "9 anos", label: "de experiência" },
+      { value: "24/7", label: "monitoramento ativo" },
+    ]
+  },
+
+  problems: {
+    kicker: "Um risco real",
+    title: "Você já pensou no que faria se seu veículo fosse roubado hoje?",
+    subtitle: "Todos os dias, milhares de veículos são furtados no Brasil — muitos nunca são recuperados por falta de rastreamento.",
+    items: [
+      { title: "Sem localização em tempo real", description: "Sem rastreador, a polícia perde um tempo valioso para localizar o veículo." },
+      { title: "Sem bloqueio remoto", description: "Impossível impedir a fuga do veículo à distância no momento do furto." },
+      { title: "Sem histórico de trajetos", description: "Fica difícil provar uso indevido do veículo por terceiros ou funcionários." },
+      { title: "Sem alertas de comportamento", description: "Você só descobre um problema quando já é tarde demais." },
+    ]
+  },
+
+  solution: {
+    kicker: "A solução",
+    title: "Tecnologia de rastreamento completa, do jeito que deveria ser",
+    text: "Instalamos um equipamento discreto no seu veículo, conectado 24h a uma central de monitoramento. Em caso de qualquer movimentação suspeita, você é avisado na hora — e pode bloquear o veículo remotamente pelo app.",
+    benefits: [
+      "Localização em tempo real via GPS",
+      "Bloqueio e desbloqueio remoto pelo aplicativo",
+      "Alertas de saída de área e excesso de velocidade",
+      "Histórico completo de trajetos"
+    ],
+    cta: "Quero essa proteção",
+    image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=1200&auto=format&fit=crop",
+  },
+
+  benefits: [
+    { icon: "shield", title: "Segurança 24 horas", description: "Central de monitoramento ativa todos os dias do ano, sem exceção." },
+    { icon: "bolt", title: "Resposta imediata", description: "Alertas em segundos direto no seu celular, com ação rápida da equipe." },
+    { icon: "chip", title: "Tecnologia própria", description: "Equipamentos de alta precisão com bateria reserva e localização redundante." },
+    { icon: "clock", title: "Instalação rápida", description: "Instalação discreta em até 1h, sem burocracia e sem descaracterizar o veículo." },
+    { icon: "map", title: "Histórico de trajetos", description: "Acompanhe rotas percorridas nos últimos 90 dias direto pelo app." },
+    { icon: "heart", title: "Suporte humanizado", description: "Time de atendimento pronto para te ajudar em qualquer situação." },
+  ],
+
+  services: [
+    { name: "Rastreamento Veicular", description: "Localização em tempo real com bloqueio remoto via aplicativo.", price: "a partir de R$ 49,90/mês", cta: "Contratar", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1000&auto=format&fit=crop" },
+    { name: "Rastreamento para Frotas", description: "Gestão completa de frotas com relatórios de uso e produtividade.", price: "sob consulta", cta: "Solicitar proposta", image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=1000&auto=format&fit=crop" },
+    { name: "Bloqueio Remoto", description: "Módulo de bloqueio de combustível/ignição acionado à distância.", price: "a partir de R$ 19,90/mês", cta: "Adicionar ao plano", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?q=80&w=1000&auto=format&fit=crop" },
+  ],
+
+  differentials: [
+    { icon: "clock", title: "Instalação em 1h", description: "Rápida e sem burocracia." },
+    { icon: "shield", title: "Garantia estendida", description: "Equipamento com garantia de 2 anos." },
+    { icon: "heart", title: "Atendimento humano", description: "Suporte real, sem robôs no momento da emergência." },
+    { icon: "bolt", title: "App intuitivo", description: "Controle total em poucos toques." },
+  ],
+
+  steps: [
+    { title: "Fale conosco", description: "Chame no WhatsApp e conte sobre seu veículo." },
+    { title: "Escolha seu plano", description: "Selecionamos a melhor solução para seu perfil de uso." },
+    { title: "Agende a instalação", description: "Nossa equipe vai até você em data e local combinados." },
+    { title: "Fique protegido", description: "Ative o app e tenha controle total 24h por dia." },
+  ],
+
+  testimonials: [
+    { name: "Marcos R.", role: "Cliente desde 2022 (demonstração)", text: "Recuperei meu carro em menos de 2 horas graças ao rastreamento. Recomendo demais.", rating: 5 },
+    { name: "Fernanda L.", role: "Cliente desde 2023 (demonstração)", text: "O app é muito simples de usar e o suporte responde super rápido.", rating: 5 },
+    { name: "Diego A.", role: "Cliente desde 2021 (demonstração)", text: "Uso para minha frota de entregas, facilitou muito a gestão dos motoristas.", rating: 4 },
+  ],
+
+  gallery: { enabled: false, title: "Nossa estrutura", images: [] },
+
+  pricing: {
+    enabled: true,
+    title: "Planos que cabem no seu bolso",
+    hidePrice: false,
+    plans: [
+      { name: "Essencial", price: "R$ 49,90", description: "Ideal para uso pessoal.", benefits: ["Localização em tempo real","App para celular","Suporte em horário comercial"], cta: "Assinar" },
+      { name: "Completo", price: "R$ 79,90", featured: true, description: "O mais escolhido pelos clientes.", benefits: ["Tudo do plano Essencial","Bloqueio remoto","Suporte 24h","Alertas de velocidade e área"], cta: "Assinar" },
+      { name: "Frota", price: "Sob consulta", description: "Para empresas com múltiplos veículos.", benefits: ["Gestão centralizada","Relatórios avançados","Gerente de conta dedicado"], cta: "Falar com vendas" },
+    ]
+  },
+
+  faq: [
+    { question: "Como funciona a instalação?", answer: "Um técnico credenciado vai até você (ou até uma oficina parceira) e realiza a instalação discreta em até 1 hora, sem alterar a estética do veículo." },
+    { question: "Qual o prazo para ativação?", answer: "Após a instalação, o rastreamento é ativado na hora e você já pode acompanhar pelo aplicativo." },
+    { question: "Quanto custa o serviço?", answer: "Temos planos a partir de R$ 49,90/mês, sem fidelidade obrigatória. Fale com a gente para simular o melhor plano para o seu caso." },
+    { question: "Como faço para contratar?", answer: "Basta chamar no WhatsApp, tirar suas dúvidas com um especialista e agendar a instalação." },
+    { question: "Vocês atendem minha cidade?", answer: "Atendemos a maior parte do território nacional. Envie sua cidade pelo WhatsApp para confirmarmos a cobertura." },
+  ],
+
+  finalCta: {
+    title: "Pronto para proteger o que é seu?",
+    text: "Fale agora com um especialista e descubra o plano ideal para o seu veículo.",
+    cta: "Falar com um especialista",
+  },
+
+  contact: {
+    whatsapp: "5548999999999",
+    phone: "(48) 99999-9999",
+    email: "contato@protegerastreamento.com.br",
+    address: "Tubarão, SC",
+  },
+
+  social: {
+    instagram: "https://instagram.com",
+    facebook: "https://facebook.com",
+  },
+
+  whatsappMessage: "Olá! Vim pelo site e quero saber mais sobre o rastreamento veicular.",
+  whatsappLabel: "Fale conosco",
+
+  seo: {
+    title: "Protege Rastreamento — Rastreamento Veicular 24h",
+    description: "Rastreamento veicular em tempo real com bloqueio remoto e monitoramento 24h. Proteja seu veículo hoje mesmo.",
+    keywords: "rastreamento veicular, bloqueio remoto, monitoramento de veículos",
+    ogImage: "",
+  },
+
+  tracking: {
+    googleAnalytics: "",
+    metaPixel: "",
+    googleTagManager: "",
+    tiktokPixel: "",
+  },
+
+  // Ordem e visibilidade das seções. Remova um id da lista para ocultar a seção.
+  sectionsOrder: [
+    "hero","socialProof","problems","solution","benefits","services",
+    "differentials","steps","testimonials","gallery","pricing","faq","contact"
+  ],
+};
+
+window.LandingEngine.mount(landingConfig);
+</script>
+</body>
+</html>
